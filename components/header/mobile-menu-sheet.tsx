@@ -1,11 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { AnimatePresence, motion, type PanInfo } from 'motion/react'
+import { AnimatePresence, m, type PanInfo } from 'motion/react'
 import { X } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type KeyboardEvent, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { CTAS, isCurrentPath, NAV_LINKS } from '@/components/header/nav-links'
+import { MaxFeatures } from '@/components/motion/max-features'
 import { ThemeToggle } from '@/components/theme/theme-toggle'
 import { fade, SHEET_SPRING, sheetItem, sheetList } from '@/lib/motion'
 
@@ -33,7 +34,9 @@ function lockScroll() {
   }
 }
 
-/** Makes everything except the sheet's portal inert, so it can't be reached or read. */
+const noSubscription = () => () => {}
+
+/** Makes everything in <body> except the sheet layer inert, so it can't be reached or read. */
 function inertSiblings(keep: HTMLElement) {
   const changed: HTMLElement[] = []
   for (const element of Array.from(document.body.children)) {
@@ -44,23 +47,21 @@ function inertSiblings(keep: HTMLElement) {
   return () => { for (const element of changed) element.inert = false }
 }
 
+/**
+ * Bottom-sheet menu, portalled into <body>. The header mounts it on the first open, and
+ * MaxFeatures fetches the drag code at that point.
+ */
 export function MobileMenuSheet({ open, onClose, pathname, triggerRef }: Props) {
-  const [portal, setPortal] = useState<HTMLElement | null>(null)
+  const isClient = useSyncExternalStore(noSubscription, () => true, () => false)
+  const layerRef = useRef<HTMLDivElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
-    const node = document.createElement('div')
-    node.className = 'sheet-portal'
-    document.body.append(node)
-    setPortal(node)
-    return () => node.remove()
-  }, [])
-
-  useEffect(() => {
-    if (!open || !portal) return
+    const layer = layerRef.current
+    if (!open || !layer) return
     const unlock = lockScroll()
-    const restoreInert = inertSiblings(portal)
+    const restoreInert = inertSiblings(layer)
     closeRef.current?.focus()
     const onKeyDown = (event: globalThis.KeyboardEvent) => { if (event.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKeyDown)
@@ -71,7 +72,7 @@ export function MobileMenuSheet({ open, onClose, pathname, triggerRef }: Props) 
       unlock()
       trigger?.focus()
     }
-  }, [open, portal, onClose, triggerRef])
+  }, [open, onClose, triggerRef])
 
   function trapFocus(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== 'Tab' || !sheetRef.current) return
@@ -92,60 +93,62 @@ export function MobileMenuSheet({ open, onClose, pathname, triggerRef }: Props) 
     if (info.offset.y > CLOSE_DISTANCE || info.velocity.y > CLOSE_VELOCITY) onClose()
   }
 
-  if (!portal) return null
+  if (!isClient) return null
 
   return createPortal(
-    <AnimatePresence>
-      {open && (
-        <div className="sheet-layer" key="sheet">
-          <motion.div className="sheet-backdrop" variants={fade} initial="hidden" animate="show" exit="hidden" onClick={onClose} aria-hidden="true" />
-          <motion.div
-            ref={sheetRef}
-            id="mobile-navigation"
-            className="sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="menu-title"
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={SHEET_SPRING}
-            drag="y"
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 0.7 }}
-            onDragEnd={onDragEnd}
-            onKeyDown={trapFocus}
-          >
-            <div className="sheet-handle" aria-hidden="true" />
-            <div className="sheet-head">
-              <strong id="menu-title">Menu</strong>
-              <button ref={closeRef} className="close-menu" type="button" onClick={onClose}><X aria-hidden="true" /><span>Close menu</span></button>
-            </div>
-            <nav className="sheet-nav" aria-label="Mobile navigation">
-              <motion.ul className="sheet-links" variants={sheetList} initial="hidden" animate="show">
-                {NAV_LINKS.map((link, index) => {
-                  const current = isCurrentPath(pathname, link.href)
-                  return (
-                    <motion.li key={link.href} variants={sheetItem}>
-                      <Link href={link.href} aria-current={current ? 'page' : undefined} onClick={onClose}>
-                        <span className="sheet-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                        <span>{link.label}</span>
-                        {current && <span className="sheet-dot" aria-hidden="true" />}
-                      </Link>
-                    </motion.li>
-                  )
-                })}
-              </motion.ul>
-            </nav>
-            <div className="sheet-footer">
-              <ThemeToggle />
-              <Link className="btn btn-primary sheet-cta" href={CTAS['find-work'].href} onClick={onClose}>{CTAS['find-work'].label} <span aria-hidden="true">→</span></Link>
-              <Link className="btn btn-inverse sheet-cta" href={CTAS['hire-staff'].href} onClick={onClose}>{CTAS['hire-staff'].label} <span aria-hidden="true">→</span></Link>
-            </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>,
-    portal,
+    <MaxFeatures>
+      <AnimatePresence>
+        {open && (
+          <div className="sheet-layer" key="sheet" ref={layerRef}>
+            <m.div className="sheet-backdrop" variants={fade} initial="hidden" animate="show" exit="hidden" onClick={onClose} aria-hidden="true" />
+            <m.div
+              ref={sheetRef}
+              id="mobile-navigation"
+              className="sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="menu-title"
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={SHEET_SPRING}
+              drag="y"
+              dragConstraints={{ top: 0, bottom: 0 }}
+              dragElastic={{ top: 0, bottom: 0.7 }}
+              onDragEnd={onDragEnd}
+              onKeyDown={trapFocus}
+            >
+              <div className="sheet-handle" aria-hidden="true" />
+              <div className="sheet-head">
+                <strong id="menu-title">Menu</strong>
+                <button ref={closeRef} className="close-menu" type="button" onClick={onClose}><X aria-hidden="true" /><span>Close menu</span></button>
+              </div>
+              <nav className="sheet-nav" aria-label="Mobile navigation">
+                <m.ul className="sheet-links" variants={sheetList} initial="hidden" animate="show">
+                  {NAV_LINKS.map((link, index) => {
+                    const current = isCurrentPath(pathname, link.href)
+                    return (
+                      <m.li key={link.href} variants={sheetItem}>
+                        <Link href={link.href} aria-current={current ? 'page' : undefined} onClick={onClose}>
+                          <span className="sheet-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                          <span>{link.label}</span>
+                          {current && <span className="sheet-dot" aria-hidden="true" />}
+                        </Link>
+                      </m.li>
+                    )
+                  })}
+                </m.ul>
+              </nav>
+              <div className="sheet-footer">
+                <ThemeToggle />
+                <Link className="btn btn-primary sheet-cta" href={CTAS['find-work'].href} onClick={onClose}>{CTAS['find-work'].label} <span aria-hidden="true">→</span></Link>
+                <Link className="btn btn-inverse sheet-cta" href={CTAS['hire-staff'].href} onClick={onClose}>{CTAS['hire-staff'].label} <span aria-hidden="true">→</span></Link>
+              </div>
+            </m.div>
+          </div>
+        )}
+      </AnimatePresence>
+    </MaxFeatures>,
+    document.body,
   )
 }

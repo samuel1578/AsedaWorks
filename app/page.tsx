@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { VacancyList } from '@/components/aseda/vacancy-list'
 import { Reveal, RevealItem } from '@/components/motion/reveal'
 import { ScrollSteps, type Step } from '@/components/motion/scroll-steps'
-import { CSS_EASE_OUT, DURATION, SPRING_CSS } from '@/lib/motion'
+import { CSS_EASE_OUT, DURATION, SPRING_CSS, STAGGER } from '@/lib/motion'
 
 const steps: Step[] = [
   { title: 'Send a staffing brief', body: 'Tell us the role, how many people you need, where and when. It takes about three minutes.' },
@@ -16,6 +16,8 @@ const steps: Step[] = [
 const heroMotion = {
   '--aw-ease': CSS_EASE_OUT,
   '--aw-rise-duration': `${DURATION.slow * 1000}ms`,
+  '--aw-fade-duration': `${DURATION.base * 1000}ms`,
+  '--aw-stagger': `${STAGGER.base * 1000}ms`,
   '--aw-spring': SPRING_CSS.easing,
   '--aw-spring-duration': `${SPRING_CSS.durationMs}ms`,
 } as CSSProperties

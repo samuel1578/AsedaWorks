@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, preloadFeatures, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { AnimatePresence, m, useReducedMotion, useScroll } from 'motion/react'
 import { Menu } from 'lucide-react'
 import { AudienceSwitch } from '@/components/header/audience-switch'
 import { MobileMenuSheet } from '@/components/header/mobile-menu-sheet'
@@ -33,23 +33,27 @@ export function SiteHeader() {
   const pathname = usePathname()
   const headerRef = useRef<HTMLElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [floating, setFloating] = useState(false)
+  // The menu is open for the path it was opened on, so any navigation closes it.
+  const [menuPath, setMenuPath] = useState<string | null>(null)
+  const menuOpen = menuPath === pathname
+  // Mount the sheet (and fetch its drag code) only once it's first needed.
+  const [sheetMounted, setSheetMounted] = useState(false)
   const [audience, setAudience] = useAudience()
   const reduceMotion = useReducedMotion()
   const headerWidth = useHeaderWidth(headerRef)
   const { scrollY } = useScroll()
+  // Floating state read from Motion's scroll value; re-renders only when it flips.
+  const floating = useSyncExternalStore(
+    useCallback((onChange: () => void) => scrollY.on('change', onChange), [scrollY]),
+    () => scrollY.get() > SCROLL_FLOAT_THRESHOLD,
+    () => false,
+  )
 
-  useMotionValueEvent(scrollY, 'change', (y) => setFloating(y > SCROLL_FLOAT_THRESHOLD))
-  useEffect(() => {
-    setFloating(scrollY.get() > SCROLL_FLOAT_THRESHOLD)
-    // Motion 15 loads layout and drag code on first use; fetch it now so the first
-    // audience change and the first sheet drag animate.
-    void preloadFeatures()
-  }, [scrollY])
-
-  const closeMenu = useCallback(() => setMenuOpen(false), [])
-  useEffect(() => { setMenuOpen(false) }, [pathname])
+  const openMenu = () => {
+    setSheetMounted(true)
+    setMenuPath(pathname)
+  }
+  const closeMenu = useCallback(() => setMenuPath(null), [])
 
   const cta = CTAS[audience]
   const barWidth = headerWidth === null ? undefined : floating ? Math.min(headerWidth - FLOAT_GUTTER, FLOAT_MAX_WIDTH) : headerWidth
@@ -57,7 +61,7 @@ export function SiteHeader() {
 
   return (
     <header className="site-header" ref={headerRef} data-floating={floating ? 'true' : undefined}>
-      <motion.div
+      <m.div
         className="header-bar"
         initial={false}
         animate={{ width: barWidth, y: floating ? FLOAT_OFFSET : 0, borderRadius: floating ? 999 : 0 }}
@@ -72,15 +76,15 @@ export function SiteHeader() {
           <div className="header-actions">
             <Link className="btn btn-primary header-cta" href={cta.href}>
               <AnimatePresence mode="wait" initial={false}>
-                <motion.span key={cta.label} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: DURATION.fast, ease: EASE_OUT }}>{cta.label}</motion.span>
+                <m.span key={cta.label} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: DURATION.fast, ease: EASE_OUT }}>{cta.label}</m.span>
               </AnimatePresence>
             </Link>
             <ThemeToggle />
-            <button ref={triggerRef} className="menu-trigger" type="button" onClick={() => setMenuOpen(true)} aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls="mobile-navigation"><Menu aria-hidden="true" />Menu</button>
+            <button ref={triggerRef} className="menu-trigger" type="button" onClick={openMenu} aria-expanded={menuOpen} aria-haspopup="dialog" aria-controls="mobile-navigation"><Menu aria-hidden="true" />Menu</button>
           </div>
         </div>
-      </motion.div>
-      <MobileMenuSheet open={menuOpen} onClose={closeMenu} pathname={pathname} triggerRef={triggerRef} />
+      </m.div>
+      {sheetMounted && <MobileMenuSheet open={menuOpen} onClose={closeMenu} pathname={pathname} triggerRef={triggerRef} />}
     </header>
   )
 }

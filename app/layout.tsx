@@ -4,7 +4,7 @@ import './globals.css'
 import { SiteHeader } from '@/components/aseda/site-header'
 import { SiteFooter } from '@/components/aseda/site-footer'
 import { Providers } from '@/components/providers'
-import { THEME_SCRIPT } from '@/lib/theme'
+import { THEME_COLORS, THEME_SCRIPT } from '@/lib/theme'
 
 const dmSans = DM_Sans({ subsets: ['latin'], variable: '--font-dm-sans', display: 'swap' })
 
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
-    { media: '(prefers-color-scheme: dark)', color: '#0F1B2D' },
+    { media: '(prefers-color-scheme: light)', color: THEME_COLORS.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLORS.dark },
   ],
   width: 'device-width',
   initialScale: 1,

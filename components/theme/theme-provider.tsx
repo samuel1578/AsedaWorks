@@ -1,7 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
-import { DARK_QUERY, isThemeChoice, resolveTheme, THEME_STORAGE_KEY, type ResolvedTheme, type ThemeChoice } from '@/lib/theme'
+import { applyResolvedTheme, DARK_QUERY, normaliseThemeChoice, resolveTheme, THEME_STORAGE_KEY, type ResolvedTheme, type ThemeChoice } from '@/lib/theme'
 
 type ThemeContextValue = {
   /** The saved choice. "system" until mounted. */
@@ -13,53 +13,66 @@ type ThemeContextValue = {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
-const listeners = new Set<() => void>()
+
+// Same-tab changes notify these listeners; other tabs arrive through the `storage` event.
+const choiceListeners = new Set<() => void>()
+// Used only when localStorage is unavailable (e.g. blocked storage): the choice lasts for this page.
+let memoryChoice: ThemeChoice = 'system'
 
 function readChoice(): ThemeChoice {
   try {
-    const value = localStorage.getItem(THEME_STORAGE_KEY)
-    return isThemeChoice(value) ? value : 'system'
+    return normaliseThemeChoice(localStorage.getItem(THEME_STORAGE_KEY))
   } catch {
-    return 'system'
+    return memoryChoice
   }
 }
 
-function subscribe(onChange: () => void) {
-  listeners.add(onChange)
-  const media = window.matchMedia(DARK_QUERY)
-  const onStorage = (event: StorageEvent) => { if (event.key === THEME_STORAGE_KEY) onChange() }
-  media.addEventListener('change', onChange)
+function subscribeChoice(onChange: () => void) {
+  choiceListeners.add(onChange)
+  const onStorage = (event: StorageEvent) => {
+    // key === null means storage was cleared in another tab.
+    if (event.key === THEME_STORAGE_KEY || event.key === null) onChange()
+  }
   window.addEventListener('storage', onStorage)
   return () => {
-    listeners.delete(onChange)
-    media.removeEventListener('change', onChange)
+    choiceListeners.delete(onChange)
     window.removeEventListener('storage', onStorage)
   }
 }
 
-const noopSubscribe = () => () => {}
+/** Listens to the OS setting. Only subscribed while the choice is "system". */
+function subscribeSystem(onChange: () => void) {
+  const media = window.matchMedia(DARK_QUERY)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+const noSubscription = () => () => {}
+const systemSnapshot = () => window.matchMedia(DARK_QUERY).matches
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false)
-  const theme = useSyncExternalStore(subscribe, readChoice, () => 'system' as const)
-  const systemPrefersDark = useSyncExternalStore(subscribe, () => window.matchMedia(DARK_QUERY).matches, () => false)
+  const mounted = useSyncExternalStore(noSubscription, () => true, () => false)
+  const theme = useSyncExternalStore(subscribeChoice, readChoice, () => 'system' as const)
+  // Swapping the subscribe function makes React drop the media listener when the choice
+  // isn't "system" and add it back when it is.
+  const systemPrefersDark = useSyncExternalStore(theme === 'system' ? subscribeSystem : noSubscription, systemSnapshot, () => false)
   const resolvedTheme = resolveTheme(theme, systemPrefersDark)
 
-  // The head script sets the class before paint. This keeps it in step afterwards, and puts
-  // it back after React's dev-only remount clears attributes on <html>.
+  // The head script sets the class before paint. This keeps <html> and the theme-color meta
+  // in step afterwards (toggle, other tabs, OS changes), and restores the class after
+  // React's dev-only remount clears attributes on <html>.
   useLayoutEffect(() => {
-    if (!mounted) return
-    document.documentElement.classList.toggle('dark', resolvedTheme === 'dark')
+    if (mounted) applyResolvedTheme(resolvedTheme)
   }, [mounted, resolvedTheme])
 
   const setTheme = useCallback((next: ThemeChoice) => {
+    memoryChoice = next
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next)
     } catch {
-      // Storage unavailable (private mode): the choice lasts for this page only.
+      // Storage unavailable: readChoice falls back to memoryChoice.
     }
-    document.documentElement.classList.toggle('dark', resolveTheme(next, window.matchMedia(DARK_QUERY).matches) === 'dark')
-    for (const listener of listeners) listener()
+    for (const listener of choiceListeners) listener()
   }, [])
 
   const value = useMemo(() => ({ theme, resolvedTheme, setTheme, mounted }), [theme, resolvedTheme, setTheme, mounted])

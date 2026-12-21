@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
+import { m, useReducedMotion, useScroll, useTransform, type MotionValue } from 'motion/react'
 import { useRef } from 'react'
 import { ScrollProgressLine } from '@/components/motion/scroll-progress-line'
 
@@ -8,7 +8,7 @@ export type Step = { title: string; body: string }
 
 function StepMarker({ progress, at, reduceMotion }: { progress: MotionValue<number>; at: number; reduceMotion: boolean }) {
   const opacity = useTransform(progress, [Math.max(0, at - 0.06), at + 0.001], [0, 1])
-  return <span className="step-marker" aria-hidden="true"><motion.span className="step-marker-fill" style={{ opacity: reduceMotion ? 1 : opacity }} /></span>
+  return <span className="step-marker" aria-hidden="true"><m.span className="step-marker-fill" style={{ opacity: reduceMotion ? 1 : opacity }} /></span>
 }
 
 /**

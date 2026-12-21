@@ -68,6 +68,8 @@ export function HireStaffForm() {
     }
   }
 
+  // Restores a saved draft from sessionStorage once after hydration (it can't be read during SSR).
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const form = formRef.current
     if (!form) return
@@ -119,6 +121,7 @@ export function HireStaffForm() {
       try { sessionStorage.removeItem(DRAFT_KEY) } catch { /* Ignore unavailable storage. */ }
     }
   }, [])
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     if (initialRender.current) {

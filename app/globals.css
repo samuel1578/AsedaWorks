@@ -49,6 +49,13 @@
   --inverse-text: var(--white);
   --inverse-muted: var(--on-navy-muted);
   --footer-bg: var(--navy);
+  --footer-text: var(--white);
+  --footer-muted: var(--on-navy-muted);
+  --footer-line: var(--on-navy-line);
+  --on-accent: var(--white);
+  --segment-active: var(--white);
+  --segment-shadow: 0 1px 3px rgb(16 36 58 / 18%);
+  --sheet-shadow: 0 -12px 40px rgb(16 36 58 / 22%);
   --header-glass: rgb(255 255 255 / 90%);
   --header-shadow: 0 8px 28px rgb(16 36 58 / 14%);
   --sheet-overlay: rgb(16 36 58 / 55%);
@@ -77,6 +84,9 @@
   --inverse-text: #10243A;
   --inverse-muted: #46566A;
   --footer-bg: #091321;
+  --segment-active: #2C4058;
+  --segment-shadow: none;
+  --sheet-shadow: 0 -12px 40px rgb(0 0 0 / 50%);
   --error: #FF8F86;
   --error-bg: #3A1A1C;
   --success: #6FD394;
@@ -116,12 +126,12 @@ h3 { margin-bottom: 8px; font-size: 20px; line-height: 1.3; letter-spacing: -.01
 .section-heading { border-top: 1px solid var(--line); padding-top: 16px; margin-bottom: 28px; }
 .section-heading .index-label { margin-bottom: 8px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 12px 20px; border: 1px solid transparent; border-radius: var(--radius); font-weight: 600; text-decoration: none; cursor: pointer; transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
-.btn-primary { color: var(--white); background: var(--accent-strong); }
-.btn-primary:hover { color: var(--white); background: var(--accent-strong-hover); }
+.btn-primary { color: var(--on-accent); background: var(--accent-strong); }
+.btn-primary:hover { color: var(--on-accent); background: var(--accent-strong-hover); }
 .btn-secondary { color: var(--heading); background: var(--bg); border-color: var(--input-border); }
 .btn-secondary:hover { color: var(--heading); background: var(--off-white); border-color: var(--heading); }
 .btn-on-navy { color: var(--heading); background: var(--bg); }
-.btn-on-navy:hover { color: var(--heading); background: var(--surface-2); }
+.btn-on-navy:hover { color: var(--heading); background: var(--muted-bg); }
 .btn-text { display: inline-flex; min-height: 44px; align-items: center; color: var(--accent); font-weight: 600; text-underline-offset: 3px; }
 .route-grid { display: grid; gap: 12px; }
 .route-panel { position: relative; display: flex; min-height: 204px; flex-direction: column; align-items: flex-start; padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--charcoal); background: var(--bg); text-decoration: none; transition: border-color 150ms ease-out, background-color 150ms ease-out; }
@@ -137,7 +147,7 @@ h3 { margin-bottom: 8px; font-size: 20px; line-height: 1.3; letter-spacing: -.01
 .route-panel-navy:hover { border-color: var(--inverse-bg-hover); color: var(--inverse-text); background: var(--inverse-bg-hover); }
 .route-panel-navy h2, .route-panel-navy .index-label, .route-panel-navy .route-action { color: var(--inverse-text); }
 .route-panel-navy p { color: var(--inverse-muted); }
-.route-panel-navy:focus-visible { outline-color: var(--inverse-text); }
+.route-panel-navy:focus-visible { outline-color: var(--accent); }
 .route-panel::after { position: absolute; inset: 0; content: ''; }
 .vacancy-list { border-top: 1px solid var(--line); }
 .vacancy-row { position: relative; display: flex; justify-content: space-between; gap: 20px; padding: 18px 4px; border-bottom: 1px solid var(--line); text-decoration: none; }
@@ -172,17 +182,17 @@ h3 { margin-bottom: 8px; font-size: 20px; line-height: 1.3; letter-spacing: -.01
 .form-not-live { margin: 20px 0 28px; padding: 14px 16px; border-left: 4px solid var(--heading); background: var(--off-white); }
 .form-not-live strong { display: block; color: var(--heading); }
 .form-not-live p { margin: 4px 0 0; }
-.site-footer { padding: 40px 0 24px; color: var(--white); background: var(--footer-bg); }
+.site-footer { padding: 40px 0 24px; color: var(--footer-text); background: var(--footer-bg); }
 .footer-top { display: grid; gap: 28px; padding-bottom: 28px; }
-.site-footer .wordmark { color: var(--white); font-size: 28px; }
-.footer-descriptor { margin: 8px 0 0; color: var(--on-navy-muted); }
+.site-footer .wordmark { color: var(--footer-text); font-size: 28px; }
+.footer-descriptor { margin: 8px 0 0; color: var(--footer-muted); }
 .footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
-.footer-columns h2 { margin-bottom: 10px; color: var(--on-navy-muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding-top: 20px; border-top: 1px solid var(--on-navy-line); color: var(--on-navy-muted); font-size: 14px; }
-/* Footer links: always white on navy (never cobalt), 44px targets, underline on hover, white focus ring. */
-.site-footer a, .site-footer a:hover, .site-footer a:visited { display: flex; width: fit-content; min-height: 44px; align-items: center; color: #FFFFFF; text-decoration: none; }
+.footer-columns h2 { margin-bottom: 10px; color: var(--footer-muted); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.footer-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; padding-top: 20px; border-top: 1px solid var(--footer-line); color: var(--footer-muted); font-size: 14px; }
+/* Footer links: always white on the navy footer (never the accent), 44px targets, underline on hover, white focus ring. */
+.site-footer a, .site-footer a:hover, .site-footer a:visited { display: flex; width: fit-content; min-height: 44px; align-items: center; color: var(--footer-text); text-decoration: none; }
 .site-footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.site-footer :focus-visible { outline-color: #FFFFFF; }
+.site-footer :focus-visible { outline-color: var(--footer-text); }
 .filter-bar { display: grid; gap: 12px; margin-bottom: 20px; }
 .filter-bar input { min-height: 48px; padding: 10px 14px; border: 1px solid var(--input-border); border-radius: var(--radius); }
 .back-link { display: inline-flex; min-height: 44px; align-items: center; margin-bottom: 16px; }
@@ -341,8 +351,7 @@ fieldset:has(> .field-error) .form-options { padding-left: 12px; border-left: 3p
 .audience-switch { display: none; flex: none; align-items: center; gap: 2px; margin-left: 8px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--off-white); }
 .audience-segment { position: relative; display: inline-flex; min-height: 40px; align-items: center; padding: 0 14px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 .audience-segment[aria-pressed='true'] { color: var(--heading); }
-.audience-indicator { position: absolute; inset: 0; border-radius: 999px; background: var(--segment-active, var(--white)); box-shadow: 0 1px 3px rgb(16 36 58 / 18%); }
-.dark .audience-indicator { --segment-active: #2C4058; box-shadow: none; }
+.audience-indicator { position: absolute; inset: 0; border-radius: 999px; background: var(--segment-active); box-shadow: var(--segment-shadow); }
 .audience-label { position: relative; }
 
 /* Theme toggle */
@@ -351,6 +360,10 @@ fieldset:has(> .field-error) .form-options { padding-left: 12px; border-left: 3p
 .theme-toggle svg { width: 20px; height: 20px; }
 .theme-toggle-placeholder { cursor: default; }
 
+@media (prefers-reduced-motion: reduce) {
+  /* The pill switches state instantly (Motion also skips its width/offset/radius animation). */
+  .header-bar, .theme-toggle { transition: none; }
+}
 @media (min-width: 1024px) {
   .site-header { height: 72px; }
   .desktop-nav { display: flex; }
@@ -365,7 +378,7 @@ fieldset:has(> .field-error) .form-options { padding-left: 12px; border-left: 3p
 /* ---------- Mobile menu: bottom sheet (components/header/mobile-menu-sheet.tsx) ---------- */
 .sheet-layer { position: fixed; inset: 0; z-index: 50; }
 .sheet-backdrop { position: absolute; inset: 0; background: var(--sheet-overlay); }
-.sheet { position: absolute; right: 0; bottom: 0; left: 0; display: flex; max-height: calc(100dvh - 24px); flex-direction: column; border-radius: 28px 28px 0 0; color: var(--charcoal); background: var(--bg); box-shadow: 0 -12px 40px rgb(0 0 0 / 22%); }
+.sheet { position: absolute; right: 0; bottom: 0; left: 0; display: flex; max-height: calc(100dvh - 24px); flex-direction: column; border-radius: 28px 28px 0 0; color: var(--charcoal); background: var(--bg); box-shadow: var(--sheet-shadow); }
 /* Covers the gap under the sheet if the spring overshoots. */
 .sheet::after { position: absolute; top: 100%; right: 0; left: 0; height: 48px; background: var(--bg); content: ''; }
 .sheet-handle { flex: none; width: 40px; height: 5px; margin: 10px auto 4px; border-radius: 999px; background: var(--input-border); }
@@ -386,22 +399,27 @@ fieldset:has(> .field-error) .form-options { padding-left: 12px; border-left: 3p
 .btn-inverse:focus-visible { outline-color: var(--accent); }
 
 /* ---------- Home hero entrance (CSS so it runs from first paint; timing set in app/page.tsx from lib/motion.ts) ---------- */
-#main-content { overflow-x: clip; }
 .hero-line { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
 .hero-line-inner { display: block; animation: aw-rise var(--aw-rise-duration, 700ms) var(--aw-ease, ease-out) both; }
 .hero-line + .hero-line .hero-line-inner { animation-delay: 90ms; }
 .hero-lead { animation: aw-lift 600ms var(--aw-ease, ease-out) 180ms both; }
-.hero-route { animation: var(--aw-spring-duration, 700ms) var(--aw-spring, ease-out) 260ms both; }
-.hero-route-start { animation-name: aw-from-start; }
-.hero-route-end { animation-name: aw-from-end; }
+.hero-route { animation: aw-fade-up var(--aw-fade-duration, 500ms) var(--aw-ease, ease-out) 260ms both; }
+.hero-route-end { animation-delay: calc(260ms + var(--aw-stagger, 80ms)); }
+@media (min-width: 480px) {
+  /* Side by side: slide in from opposite edges. The page clips the overshoot instead of scrolling sideways. */
+  main:has(> .home-hero) { overflow-x: clip; }
+  .hero-route { animation-duration: var(--aw-spring-duration, 700ms); animation-timing-function: var(--aw-spring, ease-out); }
+  .hero-route-start { animation-name: aw-from-start; }
+  .hero-route-end { animation-name: aw-from-end; animation-delay: 260ms; }
+}
 @keyframes aw-rise { from { transform: translateY(105%); } to { transform: none; } }
 @keyframes aw-lift { from { transform: translateY(16px); } to { transform: none; } }
 @keyframes aw-from-start { from { opacity: 0; transform: translateX(-80px); } to { opacity: 1; transform: none; } }
 @keyframes aw-from-end { from { opacity: 0; transform: translateX(80px); } to { opacity: 1; transform: none; } }
-@keyframes aw-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes aw-fade-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .hero-line-inner, .hero-lead { animation: none; }
-  .hero-route-start, .hero-route-end { animation-name: aw-fade; }
+  /* Final state immediately: no rise, slide or fade. */
+  .hero-line-inner, .hero-lead, .hero-route { animation: none; }
 }
 
 /* ---------- How we work: scroll progress line (components/motion/scroll-steps.tsx) ---------- */
@@ -420,4 +438,15 @@ fieldset:has(> .field-error) .form-options { padding-left: 12px; border-left: 3p
   .steps-line-h { display: block; top: 0; right: 0; left: 0; height: 2px; }
   .steps-line-h .steps-line-fill { transform-origin: left; }
   .step-marker { top: -8px; left: 0; }
+}
+
+/* ---------- Form controls in both themes ---------- */
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+/* Autofill: replace the browser's yellow/blue fill with a theme colour (inset shadow trick). */
+input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus, textarea:-webkit-autofill, select:-webkit-autofill {
+  -webkit-text-fill-color: var(--charcoal);
+  caret-color: var(--charcoal);
+  -webkit-box-shadow: 0 0 0 1000px var(--cobalt-tint) inset;
+  box-shadow: 0 0 0 1000px var(--cobalt-tint) inset;
+  transition: background-color 9999s ease-out 0s;
 }
